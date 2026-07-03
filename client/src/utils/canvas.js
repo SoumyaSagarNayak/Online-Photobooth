@@ -265,9 +265,9 @@ export async function generateCombinedImage(submissions, templateId, roomCode) {
       // Draw photo
       drawImageCover(ctx, sub.imgElement, slot.photoX, slot.photoY, slot.photoW, slot.photoH);
 
-      // Draw username under photo
+      // Draw username under photo in polaroid (using cute handwriting font)
       ctx.fillStyle = "#2b2b2b";
-      ctx.font = "italic 600 24px 'Inter', sans-serif";
+      ctx.font = "bold 32px 'Caveat', cursive";
       ctx.textAlign = "center";
       ctx.fillText(sub.username, slot.labelX, slot.labelY);
     });
@@ -287,6 +287,63 @@ export async function generateCombinedImage(submissions, templateId, roomCode) {
       ctx.strokeStyle = "rgba(0,0,0,0.1)";
       ctx.lineWidth = 3;
       ctx.strokeRect(slot.x, slot.y, slot.w, slot.h);
+
+      // Draw cute tape sticker with username
+      ctx.save();
+      
+      // Calculate dynamic tape width based on username length
+      ctx.font = "bold 26px 'Caveat', cursive";
+      const nameWidth = ctx.measureText(sub.username).width;
+      const tapeW = Math.max(nameWidth + 36, 120);
+      const tapeH = 34;
+      
+      const tapeX = slot.x + slot.w / 2;
+      const tapeY = slot.y + slot.h - 30; // 30px up from the bottom of the photo
+      
+      // Translate to tape center and add a slight aesthetic rotation
+      ctx.translate(tapeX, tapeY);
+      // Give each slot a slightly different deterministic rotation based on index to look hand-applied!
+      const rotation = ((index % 3) - 1) * 0.04; // yields -0.04, 0, or 0.04 radians (~ -2.3, 0, or 2.3)
+      ctx.rotate(rotation);
+      
+      // Draw the white paper washi tape sticker backing
+      ctx.fillStyle = "rgba(251, 251, 251, 0.90)";
+      ctx.fillRect(-tapeW / 2, -tapeH / 2, tapeW, tapeH);
+      
+      // Draw tape outline
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-tapeW / 2, -tapeH / 2, tapeW, tapeH);
+      
+      // Draw subtle jagged ends on the tape (torn tape look)
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.15)";
+      ctx.lineWidth = 1.5;
+      
+      // Left jagged edge
+      ctx.beginPath();
+      ctx.moveTo(-tapeW / 2, -tapeH / 2);
+      ctx.lineTo(-tapeW / 2 + 3, -tapeH / 4);
+      ctx.lineTo(-tapeW / 2, 0);
+      ctx.lineTo(-tapeW / 2 + 3, tapeH / 4);
+      ctx.lineTo(-tapeW / 2, tapeH / 2);
+      ctx.stroke();
+
+      // Right jagged edge
+      ctx.beginPath();
+      ctx.moveTo(tapeW / 2, -tapeH / 2);
+      ctx.lineTo(tapeW / 2 - 3, -tapeH / 4);
+      ctx.lineTo(tapeW / 2, 0);
+      ctx.lineTo(tapeW / 2 - 3, tapeH / 4);
+      ctx.lineTo(tapeW / 2, tapeH / 2);
+      ctx.stroke();
+      
+      // Draw the name text
+      ctx.fillStyle = "#1a1a1a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sub.username, 0, 2); // vertical alignment adjustment
+      
+      ctx.restore();
     });
   }
 

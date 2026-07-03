@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-export default function CameraTile({ stream, username, isLocal, isHost, isReady }) {
+export default function CameraTile({ stream, username, isLocal, isHost, isReady, selectedFilter = 'normal' }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -8,6 +8,24 @@ export default function CameraTile({ stream, username, isLocal, isHost, isReady 
       videoRef.current.srcObject = stream;
     }
   }, [stream]);
+
+  // CSS Filter rules for real-time GPU preview
+  const getFilterStyle = (filter) => {
+    switch (filter) {
+      case 'vintage':
+        return { filter: 'sepia(35%) contrast(85%) saturate(115%) brightness(105%)' };
+      case 'grayscale':
+        return { filter: 'grayscale(100%) contrast(125%)' };
+      case 'sepia':
+        return { filter: 'sepia(100%) contrast(90%) brightness(95%)' };
+      case 'grainy-film':
+        return { filter: 'saturate(75%) contrast(95%)' };
+      case 'cool-blue':
+        return { filter: 'brightness(110%) saturate(110%)' };
+      default:
+        return { filter: 'none' };
+    }
+  };
 
   return (
     <div className="relative aspect-video bg-surface-2 border border-hairline rounded-lg overflow-hidden group shadow-lg">
@@ -18,6 +36,7 @@ export default function CameraTile({ stream, username, isLocal, isHost, isReady 
           autoPlay
           playsInline
           muted // Audio always muted per prompt ("No microphone. Only video.")
+          style={getFilterStyle(selectedFilter)}
           className={`w-full h-full object-cover ${isLocal ? 'mirror-video' : ''}`}
         />
       ) : (
@@ -25,6 +44,14 @@ export default function CameraTile({ stream, username, isLocal, isHost, isReady 
           <div className="w-10 h-10 border-4 border-t-accent-cyan border-hairline rounded-full animate-spin mb-2" />
           <span className="text-xs">Connecting Stream...</span>
         </div>
+      )}
+
+      {/* Real-time Blending Color Overlays to match compiled canvas styling */}
+      {stream && selectedFilter === 'vintage' && (
+        <div className="absolute inset-0 bg-[rgba(230,160,80,0.06)] pointer-events-none mix-blend-multiply" />
+      )}
+      {stream && selectedFilter === 'cool-blue' && (
+        <div className="absolute inset-0 bg-accent-blue/10 pointer-events-none mix-blend-color" />
       )}
 
       {/* User tag & Ready State Overlay */}

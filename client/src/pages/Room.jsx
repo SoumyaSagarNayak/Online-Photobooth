@@ -9,6 +9,8 @@ import CameraGrid from '../components/CameraGrid';
 import TemplateSelector from '../components/TemplateSelector';
 import Countdown from '../components/Countdown';
 import Preview from '../components/Preview';
+import FilterSelector from '../components/FilterSelector';
+import { applyFilter } from '../utils/filters';
 
 export default function Room() {
   const { roomId } = useParams();
@@ -45,6 +47,20 @@ export default function Room() {
   const [waitingForOthers, setWaitingForOthers] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [allSubmissions, setAllSubmissions] = useState([]);
+
+  // 5. Photo Filter State (Room-Wide Synchronized)
+  const [selectedFilter, setSelectedFilter] = useState('normal');
+  const selectedFilterRef = useRef('normal');
+
+  // Keep filter ref updated to avoid stale async closures during capture
+  useEffect(() => {
+    selectedFilterRef.current = selectedFilter;
+  }, [selectedFilter]);
+
+  const handleFilterChange = (filterName) => {
+    setSelectedFilter(filterName);
+    socket.emit('filter-change', { roomId, filter: filterName });
+  };
 
   // Derived state for hosts and ready statuses
   const isHost = participants.length > 0 && participants[0].peerId === myPeerId;
@@ -147,6 +163,10 @@ export default function Room() {
           setWaitingForOthers(false);
         });
 
+        socket.on('filter-change', ({ filter }) => {
+          setSelectedFilter(filter);
+        });
+
       } catch (err) {
         console.error('Setup room failure:', err);
         setError('Camera permission denied or server connection failed. Please reload.');
@@ -173,6 +193,7 @@ export default function Room() {
       socket.off('countdown-start');
       socket.off('all-images');
       socket.off('retake-triggered');
+      socket.off('filter-change');
 
       // Close all peer calls
       peersRef.current.forEach(p => p.call?.close());
@@ -309,6 +330,9 @@ export default function Room() {
           ctx.translate(canvas.width, 0);
           ctx.scale(-1, 1);
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          
+          // Apply the room-wide synchronized filter to the raw frame
+          applyFilter(canvas, selectedFilterRef.current);
           
           const base64Image = canvas.toDataURL('image/png');
           
@@ -470,12 +494,20 @@ export default function Room() {
           peers={peers}
           participants={participants}
           myPeerId={myPeerId}
+          selectedFilter={selectedFilter}
         />
 
         {/* 3. Local Template Selector */}
         <TemplateSelector
           selectedTemplate={selectedTemplate}
           onSelect={setSelectedTemplate}
+        />
+
+        {/* 4. Synced Room Filter Selector */}
+        <FilterSelector
+          selectedFilter={selectedFilter}
+          onSelect={handleFilterChange}
+          isHost={isHost}
         />
       </div>
 

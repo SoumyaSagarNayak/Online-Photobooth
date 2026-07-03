@@ -65,6 +65,11 @@ Follow this scenario to simulate a photo session with multiple participants on a
    - Alice's host stream displayed side-by-side in a responsive grid.
    - On Bob's top right header, there is a "Mark Ready" button (Bob does not see the countdown button, only the host can start it).
 
+[Step 2.5: Room-Wide Photo Filters (Optional)]
+1. In Alice's (Host) window, look at the "Photo Filter" selection grid.
+2. Select a filter (e.g. "Vintage", "Grainy Film", "Cool Blue", or "Black & White").
+3. In Bob's (Guest) window, notice that the corresponding filter option is automatically selected and highlighted. The inputs are disabled, showing a tag: "Controlled by Host. Current filter: Vintage".
+
 [Step 3: Ready Checks & Snapping]
 1. In Bob's window, click "Mark Ready".
    - Bob's camera tile tag updates to a green "✓ Ready".

@@ -45,7 +45,8 @@ Online-photobooth/
 │   │   │   ├── CameraTile.jsx  # Plays video inline, mirrors self, shows ready badge
 │   │   │   ├── Countdown.jsx   # Synced overlay numbers and bounce animations
 │   │   │   ├── TemplateSelector.jsx # Selects from 10 miniature canvas mockups
-│   │   │   └── Preview.jsx     # Displays final PNG with download trigger
+│   │   │   ├── Preview.jsx     # Displays final PNG with download trigger
+│   │   │   └── FilterSelector.jsx # Selects from 6 synchronized photo booth filters
 │   │   │
 │   │   ├── pages/              # App routing entry points
 │   │   │   ├── Home.jsx        # Landing page (set name, choose limit, create/join)
@@ -55,7 +56,8 @@ Online-photobooth/
 │   │   │   ├── camera.js       # getUserMedia video-only controller
 │   │   │   ├── canvas.js       # Core cropping mathematics and 10 template slot arrays
 │   │   │   ├── peer.js         # Configures PeerJS broker settings
-│   │   │   └── socket.js       # Initializer for Socket.io connection pool
+│   │   │   ├── socket.js       # Initializer for Socket.io connection pool
+│   │   │   └── filters.js      # Pixel and CSS Canvas filters dispatcher
 │   │   │
 │   │   ├── App.jsx             # React Router pathways definitions
 │   │   ├── index.css           # Global custom scrollbar and Tailwind directives

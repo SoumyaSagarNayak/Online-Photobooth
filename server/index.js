@@ -138,6 +138,12 @@ io.on('connection', (socket) => {
     console.log(`Retake triggered in room ${roomId}`);
   });
 
+  // 5.5 Filter change sync
+  socket.on('filter-change', ({ roomId, filter }) => {
+    console.log(`Filter change in room ${roomId} to: ${filter}`);
+    io.to(roomId).emit('filter-change', { filter });
+  });
+
   // 6. Manual leave room
   // 6. Toggle Ready state
   socket.on('toggle-ready', () => {

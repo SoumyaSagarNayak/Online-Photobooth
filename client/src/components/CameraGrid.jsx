@@ -1,7 +1,7 @@
 import React from 'react';
 import CameraTile from './CameraTile';
 
-export default function CameraGrid({ localStream, localUsername, peers, participants = [], myPeerId }) {
+export default function CameraGrid({ localStream, localUsername, peers, participants = [], myPeerId, selectedFilter = 'normal' }) {
   const totalStreams = (localStream ? 1 : 0) + peers.length;
 
   // Determine grid column layout based on number of streams
@@ -36,6 +36,7 @@ export default function CameraGrid({ localStream, localUsername, peers, particip
           isLocal={true}
           isHost={localStatus.isHost}
           isReady={localStatus.isReady}
+          selectedFilter={selectedFilter}
         />
       )}
 
@@ -50,6 +51,7 @@ export default function CameraGrid({ localStream, localUsername, peers, particip
             isLocal={false}
             isHost={status.isHost}
             isReady={status.isReady}
+            selectedFilter={selectedFilter}
           />
         );
       })}

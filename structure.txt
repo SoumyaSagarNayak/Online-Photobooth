@@ -1,0 +1,73 @@
+ONLINE PHOTO BOOTH - APPLICATION & COMMUNICATION ARCHITECTURE
+
+================================================================================
+1. TECHNICAL ARCHITECTURE & FLOWS
+================================================================================
+
+This application uses a hybrid peer-to-peer (P2P) mesh model to achieve high-performance video streaming and high-fidelity photo capture without overloading the server.
+
+[Realtime Signalling & Coordination]
+------------------------------------
+- Socket.io is the central dispatcher. It is responsible for orchestrating rooms, syncing connection limits (2, 3, or 4 participants), managing "Ready" states, broadcasting countdown synchronizations, and collecting the captured images.
+- The Node.js/Express server maintains all states in memory. It automatically sweeps and deletes room sessions once they are empty.
+
+[Live Video Streaming]
+----------------------
+- PeerJS coordinates direct WebRTC connections between participants. 
+- PeerJS uses the free public cloud broker (0.peerjs.com) purely to exchange SDP offers and ICE candidates. Once the link is established, video data flows directly from peer-to-peer, bypassing the backend server.
+- Deterministic Mesh Calling: To prevent client conflicts (where client A and client B try to dial each other at the same time), we use lexicographical comparison. User A calls User B only if A's Peer ID is smaller than B's (`peerIdA < peerIdB`). The other user answers. This guarantees exactly one connection per pair of users.
+
+[Synchronized High-Quality Capture & Compositing]
+-------------------------------------------------
+1. Host triggers: The countdown button is only available to the host, and is activated when all other connected peers are marked "Ready".
+2. Count Tick: Sockets broadcast the `countdown-start` event.
+3. Timer: All browsers run a local 3-second visual countdown.
+4. Snap: At `0`, each browser captures a frame from its own local camera stream (which yields high resolution, unlike compressing remote streams).
+5. Upload: Each client converts its frame to a base64 PNG data URL and uploads it back to the Express server.
+6. Broadcast: The server collects frames. Once all participants have submitted, it broadcasts the list of images to everyone.
+7. Local Composition: Each browser receives the frames and draws them onto an HTML Canvas locally, cropping faces using an object-fit: cover algorithm, and drawing watermarks. This lets each user download different layouts of the same shot!
+
+
+================================================================================
+2. DETAILED FILE STRUCTURE EXPLAINED
+================================================================================
+
+Online-photobooth/
+│
+├── client/                     # Frontend Application (Vite + React)
+│   ├── public/                 # Static assets folder (served at root)
+│   │   ├── scribble-circle.webp# App favicon and logo asset
+│   │   └── vercel.json         # Rewrites routing rule to prevent 404s on reload
+│   │
+│   ├── src/                    # Source files
+│   │   ├── components/         # Reusable react ui blocks
+│   │   │   ├── CameraGrid.jsx  # Responsive grid arranging local and remote feeds
+│   │   │   ├── CameraTile.jsx  # Plays video inline, mirrors self, shows ready badge
+│   │   │   ├── Countdown.jsx   # Synced overlay numbers and bounce animations
+│   │   │   ├── TemplateSelector.jsx # Selects from 10 miniature canvas mockups
+│   │   │   └── Preview.jsx     # Displays final PNG with download trigger
+│   │   │
+│   │   ├── pages/              # App routing entry points
+│   │   │   ├── Home.jsx        # Landing page (set name, choose limit, create/join)
+│   │   │   └── Room.jsx        # Orchestrates PeerJS calls, state, socket triggers
+│   │   │
+│   │   ├── utils/              # Helper Javascript files
+│   │   │   ├── camera.js       # getUserMedia video-only controller
+│   │   │   ├── canvas.js       # Core cropping mathematics and 10 template slot arrays
+│   │   │   ├── peer.js         # Configures PeerJS broker settings
+│   │   │   └── socket.js       # Initializer for Socket.io connection pool
+│   │   │
+│   │   ├── App.jsx             # React Router pathways definitions
+│   │   ├── index.css           # Global custom scrollbar and Tailwind directives
+│   │   └── main.jsx            # Renders React App (StrictMode removed for camera safety)
+│   │
+│   ├── tailwind.config.js      # Declares HashiCorp design system color variables
+│   └── package.json            # React, PeerJS, and Socket.io packages config
+│
+├── server/                     # Backend API Orchestrator (Node.js + Express)
+│   ├── index.js                # Socket event dispatchers and port binding
+│   ├── rooms.js                # Memory database managing connected users, images, ready status
+│   └── package.json            # Node.js dependencies (express, socket.io, cors, nodemon)
+│
+├── package.json                # Root package for concurrently running dev scripts
+└── structure.txt               # [THIS FILE] Architecture and file structures guide

@@ -1,0 +1,81 @@
+ONLINE PHOTO BOOTH - USER MANUAL & RUNNING GUIDE
+
+================================================================================
+1. HOW TO RUN THE APPLICATION LOCALLY
+================================================================================
+
+Ensure you have Node.js (version 18+) installed.
+
+[Fast Track - Concurrent Mode]
+------------------------------
+1. Open your terminal in the root directory `Online-photobooth`.
+2. Install all dependencies for both frontend and backend using:
+   ```bash
+   npm run install:all
+   ```
+   (Alternatively, run `npm install` inside the `client` and `server` folders manually).
+3. Start both dev servers with a single command:
+   ```bash
+   npm run dev
+   ```
+   This will start:
+   - The React Client at: http://localhost:5173
+   - The Express server at: http://localhost:5000
+
+[Manual Mode - Separate Terminals]
+----------------------------------
+- If you prefer starting them separately:
+  1. Terminal A (Backend Server):
+     ```bash
+     cd server
+     npm install
+     npm run dev
+     ```
+  2. Terminal B (Frontend Client):
+     ```bash
+     cd client
+     npm install
+     npm run dev
+     ```
+
+
+================================================================================
+2. STEP-BY-STEP USER OPERATION GUIDE
+================================================================================
+
+Follow this scenario to simulate a photo session with multiple participants on a single computer:
+
+[Step 1: The Host Enters the Booth]
+1. Open http://localhost:5173 in a standard browser window (e.g. Google Chrome).
+2. Enter a display name, for example: "Alice".
+3. Under the "Max Participants" dropdown, select "2 Participants".
+4. Click "Create".
+5. You are redirected to the Room page. You will immediately see:
+   - Your camera feed active, mirrored, and marked with a purple "HOST" tag.
+   - The "Start Countdown" button is disabled in the top right.
+   - A helper tag displays: "Waiting for peers to join...".
+6. Click the "Share Room" button to copy the room code or URL.
+
+[Step 2: The Friend Joins]
+1. Open a new window in Incognito Mode (or a different browser like Firefox) to avoid session storage overlaps.
+2. Paste the copied room URL (or navigate to http://localhost:5173, enter room code, and enter name "Bob").
+3. Grant camera permissions.
+4. You will see:
+   - Bob's stream with a grey "Waiting..." status tag.
+   - Alice's host stream displayed side-by-side in a responsive grid.
+   - On Bob's top right header, there is a "Mark Ready" button (Bob does not see the countdown button, only the host can start it).
+
+[Step 3: Ready Checks & Snapping]
+1. In Bob's window, click "Mark Ready".
+   - Bob's camera tile tag updates to a green "✓ Ready".
+   - Alice's host console immediately shows Bob's state as ready and updates the subhead text to "Everyone is ready! Ready to snap!", enabling the "Start Countdown" button.
+2. In Alice's window, click "Start Countdown".
+3. Both screens will start the synchronized countdown: "3... 2... 1... Smile! 🙂".
+4. At 0, both cameras flash, capture a screenshot frame locally, and submit it to the server.
+5. The loading message "Collecting photos... Waiting for other participants to upload their frames." will show briefly.
+
+[Step 4: Custom Layouts & Download]
+1. Once both images are collected, a modal opens displaying the combined strip/grid.
+2. Click "Select Photo Booth Template" (available locally to each client) to change the slot layouts. There are 10 templates, including classic photo strips, quads, widescreen splits, and Polaroid frames.
+3. Click "Download PNG" to save the high-resolution image to your downloads.
+4. If you want to take a new set of photos, click "Take Another Photo" (or "Retake"). This triggers a room-wide reset, returning both Alice and Bob to the camera grid in a waiting state to pose again!

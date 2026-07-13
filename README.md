@@ -6,7 +6,7 @@ Built with a premium dark-canvas theme inspired by the **HashiCorp Design System
 
 ---
 
-## 🚀 Core Features
+## 🚀 Core Features:
 
 - **Anonymous Room Creation:** Create rooms with a participant limit (**2, 3, or 4**) or join existing rooms using a 6-character room code.
 - **P2P Live Video Streams:** PeerJS handles direct WebRTC video streaming between participant browsers without passing media data through the server.

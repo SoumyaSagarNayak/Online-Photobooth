@@ -18,7 +18,8 @@ function createRoom(roomId, maxParticipants = 4) {
     id: roomId,
     maxParticipants: parseInt(maxParticipants, 10) || 4,
     users: [],
-    countdownStarted: false
+    countdownStarted: false,
+    currentFilter: 'normal'
   });
   return rooms.get(roomId);
 }

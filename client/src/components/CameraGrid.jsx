@@ -1,25 +1,21 @@
-import React from 'react';
 import CameraTile from './CameraTile';
 
 export default function CameraGrid({ localStream, localUsername, peers, participants = [], myPeerId, selectedFilter = 'normal' }) {
   const totalStreams = (localStream ? 1 : 0) + peers.length;
 
-  // Determine grid column layout based on number of streams
-  let gridLayoutClass = "grid-cols-1";
+  // Responsive grid layout based on active stream count
+  let gridLayoutClass = 'grid-cols-1 max-w-2xl';
   if (totalStreams === 2) {
-    gridLayoutClass = "grid-cols-1 md:grid-cols-2";
+    gridLayoutClass = 'grid-cols-1 sm:grid-cols-2 max-w-5xl';
   } else if (totalStreams === 3) {
-    gridLayoutClass = "grid-cols-1 md:grid-cols-3";
+    gridLayoutClass = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl';
   } else if (totalStreams >= 4) {
-    gridLayoutClass = "grid-cols-1 md:grid-cols-2";
+    gridLayoutClass = 'grid-cols-1 sm:grid-cols-2 max-w-4xl';
   }
 
-  // Look up ready and host status from participants list
   const getParticipantStatus = (peerId) => {
     const part = participants.find(p => p.peerId === peerId);
     if (!part) return { isHost: false, isReady: false };
-    
-    // The first participant in the array is the room creator/host
     const isHost = participants[0]?.peerId === peerId;
     return { isHost, isReady: part.isReady };
   };
@@ -27,8 +23,8 @@ export default function CameraGrid({ localStream, localUsername, peers, particip
   const localStatus = getParticipantStatus(myPeerId);
 
   return (
-    <div className={`grid gap-4 w-full max-w-5xl ${gridLayoutClass}`}>
-      {/* 1. Local Camera Tile */}
+    <div className={`grid gap-3.5 sm:gap-4 w-full mx-auto ${gridLayoutClass}`}>
+      {/* Local Camera Tile */}
       {localStream && (
         <CameraTile
           stream={localStream}
@@ -40,7 +36,7 @@ export default function CameraGrid({ localStream, localUsername, peers, particip
         />
       )}
 
-      {/* 2. Remote Camera Tiles */}
+      {/* Remote Camera Tiles */}
       {peers.map((peer) => {
         const status = getParticipantStatus(peer.peerId);
         return (
@@ -56,10 +52,11 @@ export default function CameraGrid({ localStream, localUsername, peers, particip
         );
       })}
 
-      {/* Placeholder for empty slots based on room capacity */}
+      {/* Placeholder when initializing */}
       {totalStreams === 0 && (
-        <div className="aspect-video bg-surface-2 border-2 border-dashed border-hairline rounded-lg flex items-center justify-center text-ink-subtle">
-          Waiting for cameras...
+        <div className="aspect-video bg-surface-1/70 border border-dashed border-hairline rounded-2xl flex flex-col items-center justify-center text-ink-subtle gap-2">
+          <div className="w-7 h-7 border-2 border-t-accent-cyan border-white/10 rounded-full animate-spin" />
+          <span className="text-xs font-medium">Initializing camera...</span>
         </div>
       )}
     </div>

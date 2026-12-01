@@ -4,28 +4,42 @@
 
 @layer base {
   body {
-    @apply bg-canvas text-ink font-sans antialiased selection:bg-accent-purple selection:text-white overflow-x-hidden;
+    @apply bg-canvas text-ink font-sans antialiased selection:bg-accent-cyan/25 selection:text-white overflow-x-hidden;
     margin: 0;
   }
 }
 
-/* Custom premium scrollbar styling */
+/* Subtle studio ambient backdrop */
+.studio-backdrop {
+  background-color: #060709;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(34, 211, 238, 0.08), transparent),
+    radial-gradient(ellipse 50% 40% at 85% 90%, rgba(167, 139, 250, 0.06), transparent);
+}
+
+/* Subtle architectural dot grid */
+.studio-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom minimal scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #000000;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f232b;
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b3d45;
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* Mirror effect for self video */

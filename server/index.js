@@ -73,10 +73,11 @@ io.on('connection', (socket) => {
     // Store room ID on the socket metadata for ease of access during disconnect
     socket.roomId = cleanRoomId;
 
-    // Send updated user list to everyone in the room
+    // Send updated user list and current filter to everyone in the room
     io.to(cleanRoomId).emit('room-users', {
       roomId: cleanRoomId,
       maxParticipants: result.room.maxParticipants,
+      currentFilter: result.room.currentFilter,
       users: result.room.users.map(u => ({
         socketId: u.socketId,
         peerId: u.peerId,
@@ -140,8 +141,13 @@ io.on('connection', (socket) => {
 
   // 5.5 Filter change sync
   socket.on('filter-change', ({ roomId, filter }) => {
-    console.log(`Filter change in room ${roomId} to: ${filter}`);
-    io.to(roomId).emit('filter-change', { filter });
+    const cleanRoomId = (roomId || socket.roomId || '').trim().toUpperCase();
+    const room = getRoom(cleanRoomId);
+    if (room) {
+      room.currentFilter = filter;
+    }
+    console.log(`Filter change in room ${cleanRoomId} to: ${filter}`);
+    io.to(cleanRoomId).emit('filter-change', { filter });
   });
 
   // 6. Manual leave room
